@@ -7,9 +7,22 @@
 }
 
 body {
-  @apply bg-slate-900 text-slate-50 font-sans min-h-screen flex flex-col;
+  @apply bg-slate-950 text-slate-50 font-sans min-h-screen flex flex-col overflow-x-hidden;
+  background-image:
+    radial-gradient(circle at 50% 0%, #1e1b4b 0%, transparent 60%),
+    radial-gradient(circle at 100% 0%, #312e81 0%, transparent 50%),
+    radial-gradient(circle at 0% 100%, #1e1b4b 0%, transparent 50%);
 }
 
 #root {
-  @apply w-full flex flex-col items-center p-8;
+  @apply w-full flex flex-col items-center relative z-10;
+}
+
+/* Glassmorphism Utilities */
+.glass-panel {
+  @apply bg-white/5 backdrop-blur-lg border border-white/10 shadow-xl;
+}
+
+.glass-button {
+  @apply bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold shadow-lg shadow-blue-500/30 transition-all duration-300 hover:scale-105 active:scale-95;
 }

@@ -75,18 +75,36 @@ function App() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4">
-      <header className="text-center mb-16 pt-8">
-        <h1 className="text-5xl font-extrabold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 tracking-tight">
-          PDF to Image Converter
+    <div className="w-full max-w-7xl mx-auto px-4 py-8 relative">
+      {/* Background Blobs */}
+      <div className="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div className="absolute top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-purple-500/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob"></div>
+        <div className="absolute top-[-10%] right-[-10%] w-[40rem] h-[40rem] bg-blue-500/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        <div className="absolute bottom-[-20%] left-[20%] w-[40rem] h-[40rem] bg-indigo-500/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
+      </div>
+
+      <header className="text-center mb-20 pt-10 animate-fade-in relative">
+        <div className="inline-block p-2 mb-4 rounded-full bg-white/5 backdrop-blur-sm border border-white/10 text-xs font-semibold text-blue-300 uppercase tracking-wider">
+          v1.0.0 • High Performance PDF Converter
+        </div>
+        <h1 className="text-6xl md:text-7xl font-black mb-6 tracking-tight">
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-cyan-400 drop-shadow-sm">
+            PDF to PNG
+          </span>
         </h1>
-        <p className="text-slate-400 text-lg font-medium">
-          PDFをアップロードして、全ページを高画質画像(PNG)に素早く変換します。
+        <p className="text-slate-400 text-lg md:text-xl font-light max-w-2xl mx-auto leading-relaxed">
+          Unlock your documents. Convert PDF pages into high-fidelity images instantly.
+          <br className="hidden md:block" /> Secure, private, and lightning fast.
         </p>
       </header>
 
-      <main>
-        <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-slate-700 rounded-2xl bg-slate-800/50 mb-12 hover:border-blue-500/50 transition-colors">
+      <main className="animate-fade-in" style={{ animationDelay: '0.2s' }}>
+        <div
+          className="group relative flex flex-col items-center justify-center p-16 glass-panel rounded-3xl mb-16 transition-all duration-300 hover:border-blue-500/30 cursor-pointer"
+          onClick={() => !isProcessing && fileInputRef.current.click()}
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl"></div>
+
           <input
             type="file"
             accept="application/pdf"
@@ -94,62 +112,71 @@ function App() {
             ref={fileInputRef}
             className="hidden"
           />
-          <button
-            className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-10 py-4 rounded-full font-bold text-lg shadow-lg hover:shadow-blue-500/25 transition-all transform hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-            onClick={() => fileInputRef.current.click()}
-            disabled={isProcessing}
-          >
-            {isProcessing ? '変換処理中...' : 'PDFファイルを選択'}
-          </button>
+
+          <div className="relative z-10 flex flex-col items-center">
+            <div className="w-20 h-20 mb-6 bg-slate-800 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+
+            <button
+              className="glass-button px-12 py-4 rounded-full text-lg mb-4"
+              disabled={isProcessing}
+            >
+              {isProcessing ? 'Processing files...' : 'Select PDF File'}
+            </button>
+            <p className="text-slate-500 text-sm">or drag and drop file here</p>
+          </div>
 
           {isProcessing && (
-            <div className="w-full max-w-md mt-8">
-              <div className="flex justify-between text-sm text-blue-400 font-bold mb-2">
-                <span>Processing...</span>
-                <span>{progress}%</span>
-              </div>
-              <div className="h-3 bg-slate-700 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-300 ease-out"
-                  style={{ width: `${progress}%` }}
-                ></div>
-              </div>
+            <div className="absolute bottom-0 left-0 w-full h-1 bg-slate-800/50 overflow-hidden rounded-b-3xl">
+              <div
+                className="h-full bg-gradient-to-r from-blue-400 via-purple-500 to-blue-400 animate-pulse"
+                style={{ width: `${progress}%`, transition: 'width 0.3s ease-out' }}
+              ></div>
             </div>
           )}
         </div>
 
         {images.length > 0 && (
-          <div className="flex justify-center mb-12">
+          <div className="flex justify-center mb-16 animate-fade-in">
             <button
-              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-blue-400 border border-blue-500/30 hover:border-blue-500 px-6 py-3 rounded-lg font-semibold transition-all hover:-translate-y-0.5"
+              className="flex items-center gap-3 bg-slate-900/80 hover:bg-slate-800 text-white border border-white/10 px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg hover:shadow-purple-500/20 hover:-translate-y-1 backdrop-blur-md"
               onClick={downloadAll}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-purple-400" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
               </svg>
-              全ての画像をZIPでダウンロード ({images.length}枚)
+              <span>Download ZIP Package <span className="text-slate-400 ml-2 text-sm font-normal">({images.length} pages)</span></span>
             </button>
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 pb-20">
-          {images.map((img) => (
-            <div key={img.page} className="group bg-slate-800 rounded-xl overflow-hidden border border-slate-700 hover:border-blue-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1">
-              <div className="flex justify-between items-center px-4 py-3 bg-slate-900/50 border-b border-slate-700">
-                <span className="text-sm font-medium text-slate-400">Page {img.page}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8 pb-20">
+          {images.map((img, index) => (
+            <div
+              key={img.page}
+              className="group glass-panel rounded-2xl overflow-hidden hover:border-purple-500/30 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-purple-500/20"
+              style={{ animation: `fadeIn 0.5s ease-out forwards ${index * 0.1}s`, opacity: 0 }}
+            >
+              <div className="flex justify-between items-center px-5 py-4 border-b border-white/5 bg-white/5 backdrop-blur-md">
+                <span className="text-sm font-bold text-slate-300 font-mono">PAGE {String(img.page).padStart(2, '0')}</span>
                 <a
                   href={img.url}
                   download={`page-${img.page}.png`}
-                  className="text-blue-400 hover:bg-blue-500/10 p-1.5 rounded-md transition-colors"
-                  title="画像をダウンロード"
+                  className="text-slate-400 hover:text-white hover:bg-white/10 p-2 rounded-lg transition-colors"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
                   </svg>
                 </a>
               </div>
-              <div className="p-2">
-                <img src={img.url} alt={`Page ${img.page}`} className="w-full h-auto rounded-lg shadow-sm" />
+              <div className="p-3 relative">
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex items-end justify-center pb-6 pointer-events-none">
+                  <span className="text-white text-xs font-semibold tracking-wider uppercase">High Quality PNG</span>
+                </div>
+                <img src={img.url} alt={`Page ${img.page}`} className="w-full h-auto rounded-lg shadow-inner" />
               </div>
             </div>
           ))}
