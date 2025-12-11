@@ -12,14 +12,39 @@ function App() {
   const [progress, setProgress] = useState(0);
   const fileInputRef = useRef(null);
 
+  const [isDragging, setIsDragging] = useState(false);
+
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
+    validateAndProcess(file);
+  };
+
+  const validateAndProcess = (file) => {
     if (!file) return;
     if (file.type !== 'application/pdf') {
       alert('PDFファイルを選択してください。');
       return;
     }
     processPdf(file);
+  }
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      validateAndProcess(e.dataTransfer.files[0]);
+    }
   };
 
   const processPdf = async (file) => {
@@ -100,10 +125,15 @@ function App() {
 
       <main className="animate-fade-in" style={{ animationDelay: '0.2s' }}>
         <div
-          className="group relative flex flex-col items-center justify-center p-16 glass-panel rounded-3xl mb-16 transition-all duration-300 hover:border-blue-500/30 cursor-pointer"
+          className={`group relative flex flex-col items-center justify-center p-16 glass-panel rounded-3xl mb-16 transition-all duration-300 cursor-pointer ${isDragging ? 'border-blue-500 scale-105 bg-white/10' : 'hover:border-blue-500/30'
+            }`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
           onClick={() => !isProcessing && fileInputRef.current.click()}
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl"></div>
+          <div className={`absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10 transition-opacity duration-500 rounded-3xl ${isDragging ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+            }`}></div>
 
           <input
             type="file"
@@ -114,17 +144,18 @@ function App() {
           />
 
           <div className="relative z-10 flex flex-col items-center">
-            <div className="w-20 h-20 mb-6 bg-slate-800 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className={`w-20 h-20 mb-6 bg-slate-800 rounded-2xl flex items-center justify-center shadow-lg transition-transform duration-300 ${isDragging ? 'scale-125' : 'group-hover:scale-110'
+              }`}>
+              <svg xmlns="http://www.w3.org/2000/svg" className={`h-10 w-10 text-blue-400 transition-colors duration-300 ${isDragging ? 'text-purple-400' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
               </svg>
             </div>
 
             <button
-              className="glass-button px-12 py-4 rounded-full text-lg mb-4"
+              className={`glass-button px-12 py-4 rounded-full text-lg mb-4 pointer-events-none ${isDragging ? 'scale-105 shadow-purple-500/40' : ''}`}
               disabled={isProcessing}
             >
-              {isProcessing ? 'Processing files...' : 'Select PDF File'}
+              {isProcessing ? 'Processing files...' : (isDragging ? 'Drop file here' : 'Select PDF File')}
             </button>
             <p className="text-slate-500 text-sm">or drag and drop file here</p>
           </div>
